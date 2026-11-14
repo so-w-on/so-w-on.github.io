@@ -49,7 +49,7 @@ The logic as was defined in the tutorial makes it quite easy to swap out the crc
 2. We will change the header_fill to calculate the sha256 digest instead of crc32 for the application integrity, which will then be added to the header of the application.
 
     The header_fill file stays pretty much the same aside from the swap to sha256 in the hashing logic (Check the file in the github repo for more implementation specification)
-    
+
     ![Desktop View](/assets/img/bootloader/hash256.png){: width="972" height="589"}
 
 3. We will swap out the crc32.C file for Tinycrypt source files for sha256. These files will be included in the bootloader project to calculate the sha256 as part of the bootloader verification of the application.
