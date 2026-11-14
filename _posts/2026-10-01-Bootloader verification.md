@@ -80,10 +80,8 @@ The next step is to use HexEd.it to modify each of these fields and save the mod
 
 ## More errors:
 
-<div style="display:flex; gap:1rem;">
-  <img src="/assets/img/bootloader/size_error_bin_test.png" style="width:50%;">
-  <img src="/assets/img/bootloader/hash_error_bin_test.png" style="width:50%;">
-</div>
+![Desktop View](/assets/img/bootloader/size_error_bin_test.png){: width="960" height="589" .w-50 .right}
+![Desktop View](/assets/img/bootloader/hash_error_bin_test.png){: width="960" height="589" .w-50 .left}
 
 Then we reflash the normal application binary to test that it's still working well before going ahead to signatures and PQC:
 
