@@ -87,10 +87,35 @@ Therefore, we need a signature to ensure authenticity as well.
     * a private one that stays in the backend (my computer)
     * a public key that will be stored and use by the bootloader.
 
-2. Add the signature in the header_fill logic.
+2. Add the signature in the header_fill.py logic.
 3. Add signing logic to the bootloader verification function.
 
-At this stage, no write protection is available on the bootloader which defies the whole purpose, as we are storign the public key used for signature verification in the bootloader that can literally be overwritten by an attacker at this stage.
+At this stage, no write protection is available on the bootloader which defies the whole purpose, as we are storing the public key used for signature verification in the bootloader that can literally be overwritten by an attacker at this stage.
 {: .prompt-warning }
 
 We will look into this in a next step.
+
+## Implementation
+We generated an ECDSA pair of keys and added the private one to .gitignore (to be safe)
+![Desktop View](/assets/img/bootloader/keypair%20gen.png){: width="972" height="589"}
+
+The signature process was defined in header_fill.py using the private key. In the github repo, you can see the whole process that also involves converting the key from a .der type to raw then a function that runs the following openssl commands to sign and double check the result:
+
+```bash
+    # Generate the signature
+    openssl dgst -sha256 -sign private_key -out sig_output header_to_sign
+
+    # Get public key from the private one
+    openssl pkey --in key -pubout -out pub_key
+
+    # Verify the signature
+    openssl dgst -sha256 -verify pub_key -signature sig_output header_to_sign
+```
+
+The bootloader will have to check the signature before jumping to the application. We have to change the jump logic to the following:
+![Desktop View](/assets/img/bootloader/bootloader%20jump%20signature.png){: width="972" height="589"}
+* We used the ECC library files from Tinycrypt (should be imported into the project).
+* We also copied the public key and placed it into its own file in the bootloader project (again, no write protection here makes our whole process highly fallible)
+
+In the following image, we can see that the bootloader successfully jumps to the application. However, I noticed that the "successful jump to application" message comes a bit late compared to previous readings before adding the signature process. This was expected as we added another step to the check process before jumping to the application, I was just surprised that the delay is noticeable to my human eye before even attempting any measurement (this will be covered in the second part of this project on cryptoagility) 
+![Desktop View](/assets/img/bootloader/successfu%20signature.png){: width="972" height="589"}
