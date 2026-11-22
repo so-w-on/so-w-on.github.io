@@ -1,5 +1,5 @@
 ---
-title: Bootloader verification
+title: 1_0 Bootloader verification
 author: Mouna
 date: 2026-10-01 11:00:00 +0800
 categories: [1 Project-- PQC SecureBoot]
