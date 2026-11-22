@@ -3,6 +3,7 @@ title: 1_1 CryptoAgile SecureBoot
 author: Mouna
 date: 2026-10-30 11:00:00 +0800
 categories: [1 Project-- PQC SecureBoot]
+pin : true
 ---
 # Cryptoagility?
 Crypto-agility is at least as important as choosing a suitable post-quantum algorithm. We can't know which algorithms will remain secure over a product's lifetime, so it's best not to permanently tie a device to one cryptographic scheme.
