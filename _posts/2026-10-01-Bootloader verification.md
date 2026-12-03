@@ -64,7 +64,7 @@ The logic as was defined in the tutorial makes it quite easy to swap out the crc
 
 # Tutorial results
 
-At the end of part3 of the tutorial, we will be able to have a successful jump from bootlodaer to application after verification of the magic number, the version, size, and hash.
+At the end of part3 of the tutorial, we will be able to have a successful jump from bootloader to application after verification of the magic number, the version, size, and hash.
 
 ![Desktop View](/assets/img/bootloader/Successful%20bootloader%20first%20step.png){: width="972" height="589"}
 
