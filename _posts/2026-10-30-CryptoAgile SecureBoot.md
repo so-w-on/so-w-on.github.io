@@ -74,3 +74,7 @@ I mainly want to minimise the cost on the verification side (the bootloader itse
 
 ## Test platform
 All of the project uses the STM32 NUCLEO-F446RE (Cortex-M4, 180MHz, 512KB flash, 128KB SRAM, no hw crypto acceleration)
+
+## Initial results:
+
+We will add some measurements in the bootloader itself to compare our different implementations.
