@@ -38,6 +38,10 @@ typedef struct
 } app_header_t;
 ```
 
+On the application binary file, we get the following header structure:
+
+![Desktop View](/assets/img/bootloader/header_structure.png){: width="972" height="589"}
+
 ### Bootloader check logic:
 
 The cryptoagile logic is quite simple: instead of directly calling the verification function in the "bl_jump.c" file of the bootloader, we use a generic verify() function that will compare the algorithm specified in the provided header with the bootloader's whitelist to use that algorithm's verification function, if it's in the whitelist.
@@ -76,5 +80,17 @@ I mainly want to minimise the cost on the verification side (the bootloader itse
 All of the project uses the STM32 NUCLEO-F446RE (Cortex-M4, 180MHz, 512KB flash, 128KB SRAM, no hw crypto acceleration)
 
 ## Initial results:
+To be able to measure resources, we added a benchmark and measurement file that:
+* Counts CPU clock cycles using CoreDebug and DWT
+* Calculates the stack high-water mark
 
-We will add some measurements in the bootloader itself to compare our different implementations.
+You can find more details on these functions in the github page, but the most important thing to note is that we initialize the benchmark that counts cpu cycles as soon as the clock is configured (through SystemClock_Config()), we also initialise the stack paint calculator at the beginning of main(), and take the displayed measurements right after the bootloader verification bootloader_is_app_valid() returns.
+
+### ECDSA P-256 tests:
+
+Following is the output we got through serial in PuTTy when rebooting the card after we have flashed, in order, the right application binary, application binary with modified magic number, application binary with a mosified reset counter, application binary with a null size, application binary with a hash manipulation through application bytes, application binary with a signature modification in the header, application binary with algorithm id modification in the header, then finally the right application binary file.
+
+![Desktop View](/assets/img/bootloader/ErrorFiles%20testing.png){: width="972" height="589"}
+
+Of course, some of these negative tests don't even make it to the bulk of the operation (hash and signature verifications), which explains the low resource usage values.
+
