@@ -14,8 +14,8 @@ The setup uses an STM32 NUCLEO-F446RE board.
 
 The initial setup can be done following ControllersTech tutorial here (Part1-3):
 
-Source: <https://controllerstech.com/category/stm32/stm32-custom-bootloader-ota/>
-{: .prompt-warning }
+> Source: <https://controllerstech.com/category/stm32/stm32-custom-bootloader-ota/>
+{: .prompt-info }
 
 The tutorial uses crc32 for verification, which we swap for sha256 from tinycrypt, then for PQC algorithm in the next step.
 
@@ -57,8 +57,8 @@ The logic as was defined in the tutorial makes it quite easy to swap out the crc
 
     First, get the TinyCrypt files from their official repository:
 
-    Source: <https://github.com/intel/tinycrypt/tree/master>
-    {: .prompt-warning }
+    > Source: <https://github.com/intel/tinycrypt/tree/master>
+    {: .prompt-info }
 
     We will need the sha256.c sha256.h utils.c utils.h constants.h files divided into two folders inside the Bootloader/Core/Inc/tinycrypt and Bootloader/Core/Src/tinycrypt
 
@@ -107,7 +107,8 @@ Therefore, we need a signature to ensure authenticity as well.
 2. Add the signature in the header_fill.py logic.
 3. Add signature verification logic to the bootloader jump checks.
 
-At this stage, no write protection is available on the bootloader which defies the whole purpose, as we are storing the public key used for signature verification in the bootloader that can literally be overwritten by an attacker at this stage. {: .prompt-warning }
+> At this stage, no write protection is available on the bootloader which defies the whole purpose, as we are storing the public key used for signature verification in the bootloader that can literally be overwritten by an attacker at this stage. 
+{: .prompt-warning }
 
 We will look into this later.
 
