@@ -79,6 +79,10 @@ I mainly want to minimise the cost on the verification side (the bootloader itse
 ## Test platform
 All of the project uses the STM32 NUCLEO-F446RE (Cortex-M4, 180MHz, 512KB flash, 128KB SRAM, no hw crypto acceleration)
 
+## Adding an additional algorithm, LMS example:
+
+
+
 ## Initial results:
 To be able to measure resources, we added a benchmark and measurement file that:
 * Counts CPU clock cycles using CoreDebug and DWT
@@ -88,9 +92,11 @@ You can find more details on these functions in the github page, but the most im
 
 ### ECDSA P-256 tests:
 
+*These tests were done before adding any support for additional algorithms*
 Following is the output we got through serial in PuTTy when rebooting the card after we have flashed, in order, the right application binary, application binary with modified magic number, application binary with a mosified reset counter, application binary with a null size, application binary with a hash manipulation through application bytes, application binary with a signature modification in the header, application binary with algorithm id modification in the header, then finally the right application binary file.
 
 ![Desktop View](/assets/img/bootloader/ErrorFiles%20testing.png){: width="972" height="589"}
 
 Of course, some of these negative tests don't even make it to the bulk of the operation (hash and signature verifications), which explains the low resource usage values.
 
+### LMS tests:

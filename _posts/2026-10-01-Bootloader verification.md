@@ -74,18 +74,23 @@ It's interesting to read the header of the binary file through a hex editor (Hex
 
 We can see all the verification fields along with their values filled-in by the header_fill script.
 
-The next step is to use HexEd.it to modify each of these fields and save the modified file, then flash each one of them and read the output through PuTTY.
+The next step is to use HexEd.it to modify each of these fields and save the modified file, then flash each one of them and read the output through PuTTY. The goal is to purposefully trigger the errors defined in teh bootloader jump checks.
 
-![Desktop View](/assets/img/bootloader/Error_bin_files.png){: width="960" height="589" .w-50 .right}
-![Desktop View](/assets/img/bootloader/magic_error_bin_test.png){: width="960" height="589" .w-50 .left}
+The application binaries generated are as follows:
+![Desktop View](/assets/img/bootloader/Error_bin_files.png){: width="972" height="589"}
 
-## More errors:
+## Jump errors triggered:
 
-![Desktop View](/assets/img/bootloader/size_error_bin_test.png){: width="960" height="589" .w-50 .right}
-![Desktop View](/assets/img/bootloader/hash_error_bin_test.png){: width="960" height="589" .w-50 .left}
+The magic error is triggered by changing the first 4 bits in HexEd.it, we get the error in PuTTy output:
+![Desktop View](/assets/img/bootloader/magic_error_bin_test.png){: width="972" height="589"}
+
+The size error is triggered by zero-ing the size of the binary in HexEd.it, we get the error in PuTTy output:
+![Desktop View](/assets/img/bootloader/size_error_bin_test.png){: width="972" height="589"}
+
+The hash error is triggered by changing a character in the hash field of the header in HexEd.it, we get the error in PuTTy output:
+![Desktop View](/assets/img/bootloader/hash_error_bin_test.png){: width="972" height="589"}
 
 Then we reflash the normal application binary to test that it's still working well before going ahead to signatures and PQC:
-
 ![Desktop View](/assets/img/bootloader/return_to_normal_bin.png){: width="972" height="589"}
 
 # Signature
@@ -97,24 +102,23 @@ Therefore, we need a signature to ensure authenticity as well.
 
 1. Generate a pair of ECDSA keys:
     * a private one that stays in the backend (my computer)
-    * a public key that will be stored and use by the bootloader.
+    * a public key that will be stored and used by the bootloader.
 
 2. Add the signature in the header_fill.py logic.
-3. Add signing logic to the bootloader verification function.
+3. Add signature verification logic to the bootloader jump checks.
 
-At this stage, no write protection is available on the bootloader which defies the whole purpose, as we are storing the public key used for signature verification in the bootloader that can literally be overwritten by an attacker at this stage.
-{: .prompt-warning }
+At this stage, no write protection is available on the bootloader which defies the whole purpose, as we are storing the public key used for signature verification in the bootloader that can literally be overwritten by an attacker at this stage. {: .prompt-warning }
 
-We will look into this in a next step.
+We will look into this later.
 
 ## Implementation
 
-We generated an ECDSA pair of keys and added the private one to .gitignore (to be safe)
-
+We generated an ECDSA pair of keys and added the private one to .gitignore
 ![Desktop View](/assets/img/bootloader/keypair%20gen.png){: width="972" height="589"}
 
-The signature process was defined in header_fill.py using the private key. In the github repo, you can see the whole process that also involves converting the key from a .der type to raw then a function that runs the following openssl commands to sign and double check the result:
+The signature process was defined in header_fill.py using the private key.
 
+In the github repo, you can see the whole process that also involves converting the key from a .der type to raw then a function that runs the following openssl commands to sign and double check the result:
 ```bash
     # Generate the signature
     openssl dgst -sha256 -sign private_key -out sig_output header_to_sign
@@ -127,12 +131,14 @@ The signature process was defined in header_fill.py using the private key. In th
 ```
 
 The bootloader will have to check the signature before jumping to the application. We have to change the jump logic to the following:
-
 ![Desktop View](/assets/img/bootloader/bootloader%20jump%20signature.png){: width="972" height="589"}
 
-* We used the ECC library files from Tinycrypt (should be imported into the project).
+* We used the ECC library files from Tinycrypt (should import the files we need into the project).
 * We also copied the public key and placed it into its own file in the bootloader project (again, no write protection here makes our whole process highly fallible)
 
-In the following image, we can see that the bootloader successfully jumps to the application. However, I noticed that the "successful jump to application" message comes a bit late compared to previous readings before adding the signature process. This was expected as we added another step to the check process before jumping to the application, I was just surprised that the delay is noticeable to my human eye before even attempting any measurement (this will be covered in the second part of this project on cryptoagility)
-
+In the following image, we can see that the bootloader successfully jumps to the application.
 ![Desktop View](/assets/img/bootloader/successfu%20signature.png){: width="972" height="589"}
+
+However, I noticed that the "successful jump to application" message comes a bit late compared to previous readings (before adding the signature process).
+
+This was expected as we added another step to the check process before jumping to the application, I was just surprised that the delay is noticeable to the human eye before even attempting any measurement (this will be covered in the second part of this project on cryptoagility)
